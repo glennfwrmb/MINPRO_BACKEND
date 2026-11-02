@@ -80,4 +80,52 @@ export class OrganizerDashboardController {
       data: organizerTransactions,
     });
   }
+
+  // ====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Attendees EO
+  static async getOrganizerAttendees(req: Request, res: Response) {
+    // 1. Ambil ID EO dari JWT yang sudah diverifikasi
+    const { id } = res.locals.payload;
+
+    // 2. Panggil service untuk mengambil peserta event milik EO
+    const organizerAttendees =
+      await OrganizerDashboardService.getOrganizerAttendees(id);
+
+    // 3. Kirim response
+    res.status(200).json({
+      success: true,
+      message: 'Organizer attendees retrieved successfully',
+      data: organizerAttendees,
+    });
+  }
+
+  // ====================================================================
+
+// FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
+static async getOrganizerTransactionDetail(req: Request, res: Response) {
+  // 1. Ambil ID EO dari JWT
+  const { id } = res.locals.payload;
+
+  // 2. Ambil transactionCode dari URL
+  const { transactionCode } = req.params;
+
+  if (typeof transactionCode !== 'string' || !transactionCode) {
+    throw new AppError(400, 'Transaction code is required');
+  }
+
+  // 3. Panggil service untuk mengambil detail transaksi
+  const organizerTransaction =
+    await OrganizerDashboardService.getOrganizerTransactionDetail(
+      id,
+      transactionCode,
+    );
+
+  // 4. Kirim response
+  res.status(200).json({
+    success: true,
+    message: 'Organizer transaction detail retrieved successfully',
+    data: organizerTransaction,
+  });
+}
 }

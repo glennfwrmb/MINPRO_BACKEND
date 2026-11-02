@@ -313,4 +313,202 @@ export class OrganizerDashboardService {
       totalTransactions,
     };
   }
+
+  // =====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Attendees EO
+  static async getOrganizerAttendees(userId: string) {
+    // 1. Cari profil EO yang sedang login
+    const findProfile = await prisma.organizerProfiles.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        users: {
+          role: 'EO',
+          deletedAt: null,
+        },
+      },
+    });
+
+    if (!findProfile) {
+      throw new AppError(404, 'Organizer profile not found');
+    }
+
+    // 2. Ambil transaksi PAID dari event milik EO
+    const transactions = await prisma.transactions.findMany({
+      where: {
+        status: 'PAID',
+        deletedAt: null,
+        events: {
+          organizerId: findProfile.id,
+          deletedAt: null,
+        },
+      },
+      select: {
+        transactionCode: true,
+        quantity: true,
+        finalAmount: true,
+        createdAt: true,
+        users: {
+          select: {
+            username: true,
+            email: true,
+            customerProfile: {
+              select: {
+                fullname: true,
+              },
+            },
+          },
+        },
+        events: {
+          select: {
+            title: true,
+            slug: true,
+          },
+        },
+        tickets: {
+          where: {
+            deletedAt: null,
+          },
+          select: {
+            status: true,
+            issuedAt: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    // 3. Hitung jumlah transaksi peserta
+    const totalTransactions = transactions.length;
+
+    // 4. Hitung jumlah tiket peserta
+    const totalTickets = transactions.reduce(
+      (total, transaction) => total + transaction.quantity,
+      0,
+    );
+
+    // 5. Hitung jumlah customer unik
+    const totalAttendees = new Set(
+      transactions.map((transaction) => transaction.users.email),
+    ).size;
+
+    // 6. Kembalikan daftar peserta
+    return {
+      attendees: transactions,
+      totalTransactions,
+      totalTickets,
+      totalAttendees,
+    };
+  }
+
+  // =====================================================================
+
+// FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
+static async getOrganizerTransactionDetail(
+  userId: string,
+  transactionCode: string,
+) {
+  // 1. Cari profil EO yang sedang login
+  const findProfile = await prisma.organizerProfiles.findFirst({
+    where: {
+      userId,
+      deletedAt: null,
+      users: {
+        role: 'EO',
+        deletedAt: null,
+      },
+    },
+  });
+
+  if (!findProfile) {
+    throw new AppError(404, 'Organizer profile not found');
+  }
+
+  // 2. Ambil detail transaksi milik event EO tersebut
+  const transaction = await prisma.transactions.findFirst({
+    where: {
+      transactionCode,
+      deletedAt: null,
+      events: {
+        organizerId: findProfile.id,
+        deletedAt: null,
+      },
+    },
+    select: {
+      transactionCode: true,
+      quantity: true,
+      ticketPrice: true,
+      subtotal: true,
+      voucherDiscount: true,
+      couponDiscount: true,
+      pointUsed: true,
+      pointDiscount: true,
+      finalAmount: true,
+      status: true,
+      createdAt: true,
+      paymentDeadline: true,
+      confirmationDeadline: true,
+      submittedProofAt: true,
+      confirmedAt: true,
+      rejectedAt: true,
+      events: {
+        select: {
+          title: true,
+          slug: true,
+          location: true,
+          startsAt: true,
+          endsAt: true,
+        },
+      },
+      users: {
+        select: {
+          username: true,
+          email: true,
+          customerProfile: {
+            select: {
+              fullname: true,
+              phoneNumber: true,
+            },
+          },
+        },
+      },
+      paymentProofs: {
+        where: {
+          deletedAt: null,
+        },
+        select: {
+          storagePath: true,
+          uploadedAt: true,
+          decision: true,
+          reviewedAt: true,
+        },
+        orderBy: {
+          uploadedAt: 'desc',
+        },
+      },
+      tickets: {
+        where: {
+          deletedAt: null,
+        },
+        select: {
+          status: true,
+          issuedAt: true,
+        },
+      },
+    },
+  });
+
+  // 3. Pastikan transaksi ditemukan dan milik EO yang login
+  if (!transaction) {
+    throw new AppError(404, 'Organizer transaction not found');
+  }
+
+  // 4. Kembalikan detail transaksi
+  return {
+    transaction,
+  };
+}
 }

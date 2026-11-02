@@ -1,4 +1,3 @@
-
 import { Router } from 'express';
 import { OrganizerDashboardController } from './organizer-dashboard.controller';
 import { authenticate, authorize } from '../../middleware/auths.middleware';
@@ -21,7 +20,6 @@ OrganizerDashboardRoute.get(
   OrganizerDashboardController.getDashboardStatistics,
 );
 
-
 // FEATURE 2 - NOMOR 3: Organizer Events EO
 OrganizerDashboardRoute.get(
   '/events',
@@ -29,7 +27,6 @@ OrganizerDashboardRoute.get(
   authorize(['EO']),
   OrganizerDashboardController.getOrganizerEvents,
 );
-
 
 // FEATURE 2 - NOMOR 3: Organizer Transactions EO
 OrganizerDashboardRoute.get(
@@ -39,4 +36,18 @@ OrganizerDashboardRoute.get(
   OrganizerDashboardController.getOrganizerTransactions,
 );
 
+// FEATURE 2 - NOMOR 3: Organizer Attendees EO
+OrganizerDashboardRoute.get(
+  '/attendees',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.getOrganizerAttendees,
+);
 
+// FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
+OrganizerDashboardRoute.get(
+  '/transactions/:transactionCode',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.getOrganizerTransactionDetail,
+);
