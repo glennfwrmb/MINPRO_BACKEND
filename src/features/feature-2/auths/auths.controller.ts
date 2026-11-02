@@ -4,9 +4,9 @@ import {
   changePasswordUserSchema,
   forgotPasswordUserSchema,
   resetPasswordUserSchema,
-} from '../../validators/auths.validator';
+} from '../../../validators/auths.validator';
 import { Request, Response } from 'express';
-import { validate } from '../../validators/validate';
+import { validate } from '../../../validators/validate';
 import { AuthsService } from './auths.service';
 
 export class AuthController {
@@ -89,7 +89,7 @@ export class AuthController {
     });
   }
 
-    // FEATURE 2 - NOMOR 2: Forgot Password Customer dan EO
+  // FEATURE 2 - NOMOR 2: Forgot Password Customer dan EO
   static async forgotPassword(req: Request, res: Response) {
     const { body } = validate(forgotPasswordUserSchema, {
       body: req.body,
@@ -104,7 +104,7 @@ export class AuthController {
     });
   }
 
-    // FEATURE 2 - NOMOR 2: Reset Password Customer dan EO
+  // FEATURE 2 - NOMOR 2: Reset Password Customer dan EO
   static async resetPassword(req: Request, res: Response) {
     const { body } = validate(resetPasswordUserSchema, {
       body: req.body,

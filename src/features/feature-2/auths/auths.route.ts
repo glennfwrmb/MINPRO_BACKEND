@@ -1,19 +1,12 @@
 import { Router } from 'express';
 import { AuthController } from './auths.controller';
-import { authenticate, authorize } from '../../middleware/auths.middleware';
-
+import { authenticate, authorize } from '../../../middleware/auths.middleware';
 
 export const AuthsRoute = Router();
 
-AuthsRoute.post(
-  '/register/customer',
-  AuthController.registerForCustomer,
-);
+AuthsRoute.post('/register/customer', AuthController.registerForCustomer);
 
-AuthsRoute.post(
-  '/register/eo',
-  AuthController.registerForEo,
-);
+AuthsRoute.post('/register/eo', AuthController.registerForEo);
 
 AuthsRoute.post('/login', AuthController.login);
 
@@ -28,13 +21,7 @@ AuthsRoute.patch(
 );
 
 // FEATURE 2 - NOMOR 2: Forgot Password Customer dan EO
-AuthsRoute.post(
-  '/forgot-password',
-  AuthController.forgotPassword,
-);
+AuthsRoute.post('/forgot-password', AuthController.forgotPassword);
 
 // FEATURE 2 - NOMOR 2: Reset Password Customer dan EO
-AuthsRoute.post(
-  '/reset-password',
-  AuthController.resetPassword,
-);
+AuthsRoute.post('/reset-password', AuthController.resetPassword);

@@ -1,16 +1,16 @@
-import { AppError } from '../../errors/app.error';
+import { AppError } from '../../../errors/app.error';
 import { randomBytes, createHash } from 'node:crypto';
-import { prisma } from '../../config/prisma-client.config';
-import { RegisterUserInput } from '../../validators/auths.validator';
+import { prisma } from '../../../config/prisma-client.config';
+import { RegisterUserInput } from '../../../validators/auths.validator';
 import type {
   LoginUserInput,
   ChangePasswordUserInput,
   ForgotPasswordUserInput,
   ResetPasswordUserInput,
-} from '../../validators/auths.validator';
-import { Bcrypt } from '../../lib/bcrypt.lib';
-import { Jwt } from '../../lib/jwt.lib';
-import transporter from '../../lib/transporter.lib';
+} from '../../../validators/auths.validator';
+import { Bcrypt } from '../../../lib/bcrypt.lib';
+import { Jwt } from '../../../lib/jwt.lib';
+import transporter from '../../../lib/transporter.lib';
 
 export class AuthsService {
   // Register Customer
