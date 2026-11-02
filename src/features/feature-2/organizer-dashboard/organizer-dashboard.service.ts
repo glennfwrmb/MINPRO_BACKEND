@@ -1,5 +1,7 @@
-import { prisma } from '../../config/prisma-client.config';
-import { AppError } from '../../errors/app.error';
+import { prisma } from '../../../config/prisma-client.config';
+import { AppError } from '../../../errors/app.error';
+import { TransactionsServices } from '../../transactions/transactions.services';
+import { NotificationsService } from '../notifications/notifications.service';
 
 export class OrganizerDashboardService {
   // FEATURE 2 - NOMOR 3: Dashboard Overview EO
@@ -406,109 +408,259 @@ export class OrganizerDashboardService {
 
   // =====================================================================
 
-// FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
-static async getOrganizerTransactionDetail(
-  userId: string,
-  transactionCode: string,
-) {
-  // 1. Cari profil EO yang sedang login
-  const findProfile = await prisma.organizerProfiles.findFirst({
-    where: {
-      userId,
-      deletedAt: null,
-      users: {
-        role: 'EO',
+  // FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
+  static async getOrganizerTransactionDetail(
+    userId: string,
+    transactionCode: string,
+  ) {
+    // 1. Cari profil EO yang sedang login
+    const findProfile = await prisma.organizerProfiles.findFirst({
+      where: {
+        userId,
         deletedAt: null,
-      },
-    },
-  });
-
-  if (!findProfile) {
-    throw new AppError(404, 'Organizer profile not found');
-  }
-
-  // 2. Ambil detail transaksi milik event EO tersebut
-  const transaction = await prisma.transactions.findFirst({
-    where: {
-      transactionCode,
-      deletedAt: null,
-      events: {
-        organizerId: findProfile.id,
-        deletedAt: null,
-      },
-    },
-    select: {
-      transactionCode: true,
-      quantity: true,
-      ticketPrice: true,
-      subtotal: true,
-      voucherDiscount: true,
-      couponDiscount: true,
-      pointUsed: true,
-      pointDiscount: true,
-      finalAmount: true,
-      status: true,
-      createdAt: true,
-      paymentDeadline: true,
-      confirmationDeadline: true,
-      submittedProofAt: true,
-      confirmedAt: true,
-      rejectedAt: true,
-      events: {
-        select: {
-          title: true,
-          slug: true,
-          location: true,
-          startsAt: true,
-          endsAt: true,
+        users: {
+          role: 'EO',
+          deletedAt: null,
         },
       },
-      users: {
-        select: {
-          username: true,
-          email: true,
-          customerProfile: {
-            select: {
-              fullname: true,
-              phoneNumber: true,
+    });
+
+    if (!findProfile) {
+      throw new AppError(404, 'Organizer profile not found');
+    }
+
+    // 2. Ambil detail transaksi milik event EO tersebut
+    const transaction = await prisma.transactions.findFirst({
+      where: {
+        transactionCode,
+        deletedAt: null,
+        events: {
+          organizerId: findProfile.id,
+          deletedAt: null,
+        },
+      },
+      select: {
+        transactionCode: true,
+        quantity: true,
+        ticketPrice: true,
+        subtotal: true,
+        voucherDiscount: true,
+        couponDiscount: true,
+        pointUsed: true,
+        pointDiscount: true,
+        finalAmount: true,
+        status: true,
+        createdAt: true,
+        paymentDeadline: true,
+        confirmationDeadline: true,
+        submittedProofAt: true,
+        confirmedAt: true,
+        rejectedAt: true,
+        events: {
+          select: {
+            title: true,
+            slug: true,
+            location: true,
+            startsAt: true,
+            endsAt: true,
+          },
+        },
+        users: {
+          select: {
+            username: true,
+            email: true,
+            customerProfile: {
+              select: {
+                fullname: true,
+                phoneNumber: true,
+              },
             },
           },
         },
+        paymentProofs: {
+          where: {
+            deletedAt: null,
+          },
+          select: {
+            storagePath: true,
+            uploadedAt: true,
+            decision: true,
+            reviewedAt: true,
+          },
+          orderBy: {
+            uploadedAt: 'desc',
+          },
+        },
+        tickets: {
+          where: {
+            deletedAt: null,
+          },
+          select: {
+            status: true,
+            issuedAt: true,
+          },
+        },
       },
-      paymentProofs: {
-        where: {
-          deletedAt: null,
-        },
-        select: {
-          storagePath: true,
-          uploadedAt: true,
-          decision: true,
-          reviewedAt: true,
-        },
-        orderBy: {
-          uploadedAt: 'desc',
-        },
-      },
-      tickets: {
-        where: {
-          deletedAt: null,
-        },
-        select: {
-          status: true,
-          issuedAt: true,
-        },
-      },
-    },
-  });
+    });
 
-  // 3. Pastikan transaksi ditemukan dan milik EO yang login
-  if (!transaction) {
-    throw new AppError(404, 'Organizer transaction not found');
+    // 3. Pastikan transaksi ditemukan dan milik EO yang login
+    if (!transaction) {
+      throw new AppError(404, 'Organizer transaction not found');
+    }
+
+    // 4. Kembalikan detail transaksi
+    return {
+      transaction,
+    };
   }
 
-  // 4. Kembalikan detail transaksi
-  return {
-    transaction,
-  };
-}
+
+  
+  // =====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Confirm Payment EO
+  static async confirmOrganizerPayment(
+    userId: string,
+    transactionCode: string,
+    decision: 'ACCEPTED' | 'REJECTED',
+  ) {
+    const findProfile = await prisma.organizerProfiles.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        users: {
+          role: 'EO',
+          deletedAt: null,
+        },
+      },
+    });
+
+    if (!findProfile)
+      throw new AppError(404, 'Organizer profile not found');
+
+    const findTransaction = await prisma.transactions.findFirst({
+      where: {
+        transactionCode,
+        deletedAt: null,
+        events: {
+          organizerId: findProfile.id,
+          deletedAt: null,
+        },
+      },
+      include: {
+        events: {
+          select: {
+            title: true,
+          },
+        },
+        users: {
+          select: {
+            email: true,
+          },
+        },
+      },
+    });
+
+    if (!findTransaction)
+      throw new AppError(404, 'Organizer transaction not found');
+
+    if (findTransaction.status !== 'WAITING_FOR_CONFIRMATION')
+      throw new AppError(
+        400,
+        `Cannot confirm payment, transaction status is ${findTransaction.status}`,
+      );
+
+    if (decision !== 'ACCEPTED' && decision !== 'REJECTED')
+      throw new AppError(400, 'Invalid payment decision');
+
+    const now = new Date();
+    const isAccepted = decision === 'ACCEPTED';
+
+    const result = await prisma.$transaction(async (tx) => {
+      const updateTransaction = await tx.transactions.updateMany({
+        where: {
+          id: findTransaction.id,
+          status: 'WAITING_FOR_CONFIRMATION',
+          deletedAt: null,
+        },
+        data: isAccepted
+          ? {
+              status: 'PAID',
+              confirmedAt: now,
+            }
+          : {
+              status: 'REJECTED',
+              rejectedAt: now,
+            },
+      });
+
+      if (updateTransaction.count === 0)
+        throw new AppError(400, 'Transaction status has changed');
+
+      await tx.paymentProofs.updateMany({
+        where: {
+          transactionId: findTransaction.id,
+          decision: 'PENDING',
+          deletedAt: null,
+        },
+        data: {
+          decision,
+          reviewedBy: userId,
+          reviewedAt: now,
+        },
+      });
+
+      if (isAccepted) {
+        await tx.tickets.createMany({
+          data: Array.from(
+            { length: findTransaction.quantity },
+            () => ({
+              transactionsId: findTransaction.id,
+              issuedAt: now,
+            }),
+          ),
+        });
+      } else {
+        await TransactionsServices.restoreTransactionResources(
+          tx,
+          findTransaction,
+          now,
+        );
+      }
+
+      await NotificationsService.createNotifications(tx, [
+        {
+          userId: findTransaction.customerId,
+          transactionId: findTransaction.id,
+          type: isAccepted ? 'PAYMENT_ACCEPTED' : 'PAYMENT_REJECTED',
+          title: isAccepted ? 'Payment accepted' : 'Payment rejected',
+          message: isAccepted
+            ? `Your payment for "${findTransaction.events.title}" (${findTransaction.transactionCode}) has been accepted. Your tickets are ready.`
+            : `Your payment for "${findTransaction.events.title}" (${findTransaction.transactionCode}) was rejected. Your seats, voucher, coupon and points have been returned.`,
+        },
+      ]);
+
+      return await tx.transactions.findUnique({
+        where: {
+          id: findTransaction.id,
+        },
+        include: {
+          paymentProofs: true,
+          tickets: true,
+        },
+      });
+    });
+
+    if (isAccepted) {
+      await NotificationsService.sendPaymentAccepted(
+        findTransaction.users.email,
+      );
+    } else {
+      await NotificationsService.sendPaymentRejected(
+        findTransaction.users.email,
+      );
+    }
+
+    return result;
+  }
 }

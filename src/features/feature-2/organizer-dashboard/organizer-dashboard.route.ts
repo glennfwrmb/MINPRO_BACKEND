@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { OrganizerDashboardController } from './organizer-dashboard.controller';
-import { authenticate, authorize } from '../../middleware/auths.middleware';
+import { authenticate, authorize } from '../../../middleware/auths.middleware';
 
 export const OrganizerDashboardRoute = Router();
 
@@ -50,4 +50,12 @@ OrganizerDashboardRoute.get(
   authenticate,
   authorize(['EO']),
   OrganizerDashboardController.getOrganizerTransactionDetail,
+);
+
+// FEATURE 2 - NOMOR 3: Organizer Confirm Payment EO
+OrganizerDashboardRoute.patch(
+  '/transactions/:transactionCode/confirm',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.confirmOrganizerPayment,
 );

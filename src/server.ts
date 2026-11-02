@@ -17,7 +17,7 @@ import { AuthsRoute } from './features/feature-2/auths/auths.route';
 import { ProfilesRoute } from './features/feature-2/profiles/profiles.route';
 import { PointsRoute } from './features/feature-2/points/points.route';
 import { OrganizerBankAccountsRoute } from './features/feature-2/organizer-bank-accounts/organizer-bank-accounts.route';
-import { OrganizerDashboardRoute } from './features/organizer-dashboard/organizer-dashboard.route';
+import { OrganizerDashboardRoute } from './features/feature-2/organizer-dashboard/organizer-dashboard.route';
 import cookieParser from 'cookie-parser';
 
 // ==========================================

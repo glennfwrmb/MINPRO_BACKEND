@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { OrganizerDashboardService } from './organizer-dashboard.service';
-import { AppError } from '../../errors/app.error';
+import { AppError } from '../../../errors/app.error';
 
 export class OrganizerDashboardController {
   // FEATURE 2 - NOMOR 3: Dashboard Overview EO
@@ -102,30 +102,67 @@ export class OrganizerDashboardController {
 
   // ====================================================================
 
-// FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
-static async getOrganizerTransactionDetail(req: Request, res: Response) {
+  // FEATURE 2 - NOMOR 3: Organizer Transaction Detail EO
+  static async getOrganizerTransactionDetail(req: Request, res: Response) {
+    // 1. Ambil ID EO dari JWT
+    const { id } = res.locals.payload;
+
+    // 2. Ambil transactionCode dari URL
+    const { transactionCode } = req.params;
+
+    if (typeof transactionCode !== 'string' || !transactionCode) {
+      throw new AppError(400, 'Transaction code is required');
+    }
+
+    // 3. Panggil service untuk mengambil detail transaksi
+    const organizerTransaction =
+      await OrganizerDashboardService.getOrganizerTransactionDetail(
+        id,
+        transactionCode,
+      );
+
+    // 4. Kirim response
+    res.status(200).json({
+      success: true,
+      message: 'Organizer transaction detail retrieved successfully',
+      data: organizerTransaction,
+    });
+  }
+
+  // ====================================================================
+
+// FEATURE 2 - NOMOR 3: Organizer Confirm Payment EO
+static async confirmOrganizerPayment(req: Request, res: Response) {
   // 1. Ambil ID EO dari JWT
   const { id } = res.locals.payload;
 
-  // 2. Ambil transactionCode dari URL
+  // 2. Ambil kode transaksi dari URL
   const { transactionCode } = req.params;
 
   if (typeof transactionCode !== 'string' || !transactionCode) {
     throw new AppError(400, 'Transaction code is required');
   }
 
-  // 3. Panggil service untuk mengambil detail transaksi
-  const organizerTransaction =
-    await OrganizerDashboardService.getOrganizerTransactionDetail(
+  // 3. Validasi keputusan pembayaran
+  const { decision } = req.body;
+
+  if (decision !== 'ACCEPTED' && decision !== 'REJECTED') {
+    throw new AppError(400, 'Decision must be ACCEPTED or REJECTED');
+  }
+
+  // 4. Panggil service
+  const result =
+    await OrganizerDashboardService.confirmOrganizerPayment(
       id,
       transactionCode,
+      decision,
     );
 
-  // 4. Kirim response
+  // 5. Kirim response
   res.status(200).json({
     success: true,
-    message: 'Organizer transaction detail retrieved successfully',
-    data: organizerTransaction,
+    message: 'Organizer payment confirmation processed successfully',
+    data: result,
   });
 }
 }
