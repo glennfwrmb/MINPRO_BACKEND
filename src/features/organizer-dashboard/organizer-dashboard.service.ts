@@ -53,8 +53,7 @@ export class OrganizerDashboardService {
 
     // 5. Hitung total pendapatan
     const totalRevenue = paidTransactions.reduce(
-      (total, transaction) =>
-        total + Number(transaction.finalAmount),
+      (total, transaction) => total + Number(transaction.finalAmount),
       0,
     );
 
@@ -71,8 +70,8 @@ export class OrganizerDashboardService {
     };
   }
 
-// =================================================================================
-  
+  // =================================================================================
+
   // FEATURE 2 - NOMOR 3: Statistics Visualization EO
   static async getDashboardStatistics(
     userId: string,
@@ -196,4 +195,122 @@ export class OrganizerDashboardService {
     };
   }
 
+  // =====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Events EO
+  static async getOrganizerEvents(userId: string) {
+    // 1. Cari profil EO yang sedang login
+    const findProfile = await prisma.organizerProfiles.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        users: {
+          role: 'EO',
+          deletedAt: null,
+        },
+      },
+    });
+
+    if (!findProfile) {
+      throw new AppError(404, 'Organizer profile not found');
+    }
+
+    // 2. Ambil semua event milik EO yang sedang login
+    const events = await prisma.events.findMany({
+      where: {
+        organizerId: findProfile.id,
+        deletedAt: null,
+      },
+      include: {
+        categories: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    const eventsWithoutIds = events.map(
+      ({ id, organizerId, categoryId, ...eventWithoutIds }) => eventWithoutIds,
+    );
+
+    // 3. Hitung jumlah event
+    const totalEvents = events.length;
+
+    // 4. Kembalikan data event
+    return {
+      events: eventsWithoutIds,
+      totalEvents,
+    };
+  }
+
+  // =====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Transactions EO
+  static async getOrganizerTransactions(userId: string) {
+    // 1. Cari profil EO yang sedang login
+    const findProfile = await prisma.organizerProfiles.findFirst({
+      where: {
+        userId,
+        deletedAt: null,
+        users: {
+          role: 'EO',
+          deletedAt: null,
+        },
+      },
+    });
+
+    if (!findProfile) {
+      throw new AppError(404, 'Organizer profile not found');
+    }
+
+    // 2. Ambil transaksi dari event milik EO
+    const transactions = await prisma.transactions.findMany({
+      where: {
+        deletedAt: null,
+        events: {
+          organizerId: findProfile.id,
+          deletedAt: null,
+        },
+      },
+      select: {
+        transactionCode: true,
+        quantity: true,
+        ticketPrice: true,
+        finalAmount: true,
+        status: true,
+        createdAt: true,
+        submittedProofAt: true,
+        events: {
+          select: {
+            title: true,
+            slug: true,
+          },
+        },
+        users: {
+          select: {
+            username: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    // 3. Hitung jumlah transaksi
+    const totalTransactions = transactions.length;
+
+    // 4. Kembalikan data transaksi
+    return {
+      transactions,
+      totalTransactions,
+    };
+  }
 }

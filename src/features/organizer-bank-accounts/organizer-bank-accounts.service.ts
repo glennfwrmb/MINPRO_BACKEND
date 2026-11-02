@@ -167,4 +167,6 @@ export class OrganizerBankAccountsService {
 
     return { safeBankAccount };
   }
+
+  
 }

@@ -20,3 +20,23 @@ OrganizerDashboardRoute.get(
   authorize(['EO']),
   OrganizerDashboardController.getDashboardStatistics,
 );
+
+
+// FEATURE 2 - NOMOR 3: Organizer Events EO
+OrganizerDashboardRoute.get(
+  '/events',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.getOrganizerEvents,
+);
+
+
+// FEATURE 2 - NOMOR 3: Organizer Transactions EO
+OrganizerDashboardRoute.get(
+  '/transactions',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.getOrganizerTransactions,
+);
+
+

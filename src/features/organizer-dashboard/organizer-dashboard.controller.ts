@@ -1,4 +1,3 @@
-
 import { Request, Response } from 'express';
 import { OrganizerDashboardService } from './organizer-dashboard.service';
 import { AppError } from '../../errors/app.error';
@@ -29,29 +28,56 @@ export class OrganizerDashboardController {
     const period = req.query.period ?? 'month';
 
     // 3. Validasi periode
-    if (
-      period !== 'day' &&
-      period !== 'month' &&
-      period !== 'year'
-    ) {
-      throw new AppError(
-        400,
-        'Period must be day, month, or year',
-      );
+    if (period !== 'day' && period !== 'month' && period !== 'year') {
+      throw new AppError(400, 'Period must be day, month, or year');
     }
 
     // 4. Panggil Service untuk mengambil statistik
     const dashboardStatistics =
-      await OrganizerDashboardService.getDashboardStatistics(
-        id,
-        period,
-      );
+      await OrganizerDashboardService.getDashboardStatistics(id, period);
 
     // 5. Kirim response
     res.status(200).json({
       success: true,
       message: 'Organizer dashboard statistics retrieved successfully',
       data: dashboardStatistics,
+    });
+  }
+
+  // ======================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Events EO
+  static async getOrganizerEvents(req: Request, res: Response) {
+    // 1. Ambil ID EO dari JWT yang sudah diverifikasi
+    const { id } = res.locals.payload;
+
+    // 2. Panggil service untuk mengambil event milik EO
+    const organizerEvents =
+      await OrganizerDashboardService.getOrganizerEvents(id);
+
+    // 3. Kirim response
+    res.status(200).json({
+      success: true,
+      message: 'Organizer events retrieved successfully',
+      data: organizerEvents,
+    });
+  }
+
+  // ====================================================================
+  // FEATURE 2 - NOMOR 3: Organizer Transactions EO
+  static async getOrganizerTransactions(req: Request, res: Response) {
+    // 1. Ambil ID EO dari JWT yang sudah diverifikasi
+    const { id } = res.locals.payload;
+
+    // 2. Panggil service untuk mengambil transaksi milik EO
+    const organizerTransactions =
+      await OrganizerDashboardService.getOrganizerTransactions(id);
+
+    // 3. Kirim response
+    res.status(200).json({
+      success: true,
+      message: 'Organizer transactions retrieved successfully',
+      data: organizerTransactions,
     });
   }
 }
