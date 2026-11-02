@@ -1,5 +1,5 @@
+
 import transporter from "../../../lib/transporter.lib";
-import { prisma } from "../../../config/prisma-client.config";
 import { Prisma, NotificationType } from "../../../generated/prisma/client";
 
 export class NotificationsService {
@@ -18,6 +18,23 @@ export class NotificationsService {
       to: email,
       subject: "Payment Rejected - Jövlen",
       text: "Your payment has been rejected. Please check your transaction details on Jövlen.",
+    });
+  }
+
+  static async createNotifications(
+    tx: Prisma.TransactionClient,
+    notifications: {
+      userId: string;
+      transactionId?: string;
+      type: NotificationType;
+      title: string;
+      message: string;
+    }[],
+  ) {
+    if (notifications.length === 0) return;
+
+    await tx.notifications.createMany({
+      data: notifications,
     });
   }
 }

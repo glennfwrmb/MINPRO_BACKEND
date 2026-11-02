@@ -28,6 +28,7 @@ model Users {
   password            String
   role                UserRole
   passwordResetTokens PasswordResetTokens[]
+  notifications Notifications[]
 
   referralCode     String  @unique
   referredByUserId String?
@@ -359,6 +360,7 @@ model Transactions {
   // relasi
   paymentProofs PaymentProofs[]
   tickets       Tickets[]
+  notifications  Notifications[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -442,4 +444,36 @@ model Reviews {
   deletedAt DateTime?
 
   @@map("reviews")
+}
+
+// =====================================================
+// 10. NOTIFICATIONS
+// =====================================================
+
+enum NotificationType {
+  PAYMENT_PROOF_UPLOADED
+  PAYMENT_ACCEPTED
+  PAYMENT_REJECTED
+  TRANSACTION_EXPIRED
+  TRANSACTION_CANCELLED
+}
+
+model Notifications {
+  id     String @id @default(uuid())
+  userId String
+  users  Users  @relation(fields: [userId], references: [id])
+
+  transactionId String?
+  transactions  Transactions? @relation(fields: [transactionId], references: [id])
+
+  type    NotificationType
+  title   String           @db.VarChar(150)
+  message String           @db.VarChar(500)
+  isRead  Boolean          @default(false)
+  readAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@map("notifications")
 }
