@@ -5,6 +5,7 @@ import { RegisterUserInput } from '../../../validators/auths.validator';
 import type {
   LoginUserInput,
   ChangePasswordUserInput,
+  RegisterEoInput,
   ForgotPasswordUserInput,
   ResetPasswordUserInput,
 } from '../../../validators/auths.validator';
@@ -118,52 +119,81 @@ export class AuthsService {
     return userWithoutPassword;
   }
 
-  // Register EO
-  static async registerForEo({ body }: RegisterUserInput) {
-    const findUsersByEmail = await prisma.users.findUnique({
-      where: {
-        email: body?.email,
-      },
-    });
+ 
+// Register EO
+static async registerForEo({ body }: RegisterEoInput) {
+  const findUsersByEmail = await prisma.users.findUnique({
+    where: { email: body.email },
+  });
 
-    if (findUsersByEmail) throw new AppError(409, 'Email already exists');
+  if (findUsersByEmail) {
+    throw new AppError(409, 'Email already exists');
+  }
 
-    const findUsersByUsername = await prisma.users.findUnique({
-      where: {
-        username: body.username,
-      },
-    });
+  const findUsersByUsername = await prisma.users.findUnique({
+    where: { username: body.username },
+  });
 
-    if (findUsersByUsername) {
-      throw new AppError(409, 'Username already exists');
-    }
+  if (findUsersByUsername) {
+    throw new AppError(409, 'Username already exists');
+  }
 
-    const passwordHashed = await Bcrypt.hashPassword(body?.password);
+  const findOrganizerByNik = await prisma.organizerProfiles.findUnique({
+    where: { nik: body.nik },
+  });
 
-    let referralCode = '';
+  if (findOrganizerByNik) {
+    throw new AppError(409, 'NIK already exists');
+  }
 
-    do {
-      referralCode = `JOVLEN-${randomBytes(4).toString('hex').toUpperCase()}`;
-    } while (
-      await prisma.users.findUnique({
-        where: { referralCode },
-        select: { id: true },
-      })
-    );
+  const findOrganizerByNib = await prisma.organizerProfiles.findUnique({
+    where: { nib: body.nib },
+  });
 
-    const users = await prisma.users.create({
+  if (findOrganizerByNib) {
+    throw new AppError(409, 'NIB already exists');
+  }
+
+  const passwordHashed = await Bcrypt.hashPassword(body.password);
+
+  let referralCode = '';
+
+  do {
+    referralCode = `JOVLEN-${randomBytes(4).toString('hex').toUpperCase()}`;
+  } while (
+    await prisma.users.findUnique({
+      where: { referralCode },
+      select: { id: true },
+    })
+  );
+
+  const users = await prisma.$transaction(async (tx) => {
+    const newUser = await tx.users.create({
       data: {
-        ...body,
-        role: 'EO',
+        username: body.username,
+        email: body.email,
         password: passwordHashed,
+        role: 'EO',
         referralCode,
       },
     });
 
-    const { id, referredByUserId, password, ...userWithoutPassword } = users;
+    await tx.organizerProfiles.create({
+      data: {
+        userId: newUser.id,
+        nik: body.nik,
+        nib: body.nib,
+      },
+    });
 
-    return userWithoutPassword;
-  }
+    return newUser;
+  });
+
+  const { id, referredByUserId, password, ...userWithoutPassword } = users;
+
+  return userWithoutPassword;
+}
+
 
   // Login Customer dan EO
   static async login({ body }: LoginUserInput) {

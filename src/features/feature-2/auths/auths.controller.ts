@@ -1,10 +1,12 @@
 import {
   registerUserSchema,
+  registerEoSchema,
   loginUserSchema,
   changePasswordUserSchema,
   forgotPasswordUserSchema,
   resetPasswordUserSchema,
 } from '../../../validators/auths.validator';
+
 import { Request, Response } from 'express';
 import { validate } from '../../../validators/validate';
 import { AuthsService } from './auths.service';
@@ -25,9 +27,14 @@ export class AuthController {
   }
 
   static async registerForEo(req: Request, res: Response) {
-    const { body } = validate(registerUserSchema, { body: req?.body });
+    const { body } = validate(registerEoSchema, {
+      body: req.body,
+    });
 
-    const userWithoutPassword = await AuthsService.registerForEo({ body });
+    const userWithoutPassword = await AuthsService.registerForEo({
+      body,
+    });
+
     res.status(201).json({
       success: true,
       message: 'EO registered successfully',
