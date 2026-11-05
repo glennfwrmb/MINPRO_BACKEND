@@ -1,3 +1,4 @@
+
 import { Router } from 'express';
 import { AuthController } from './auths.controller';
 import { authenticate, authorize } from '../../../middleware/auths.middleware';
@@ -11,6 +12,9 @@ AuthsRoute.post('/register/eo', AuthController.registerForEo);
 AuthsRoute.post('/login', AuthController.login);
 
 AuthsRoute.get('/me', authenticate, AuthController.me);
+
+// Logout Customer dan EO
+AuthsRoute.post('/logout', authenticate, AuthController.logout);
 
 // FEATURE 2 - NOMOR 2: Change Password Customer dan EO
 AuthsRoute.patch(

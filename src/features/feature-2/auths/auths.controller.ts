@@ -53,7 +53,7 @@ export class AuthController {
       sameSite: 'lax',
       path: '/',
       // samakan dengan expiresIn JWT (15m) supaya cookie ikut hilang saat token expired
-      maxAge: 15 * 60 * 1000,
+      maxAge: 60 * 60 * 1000,
     });
 
     res.status(200).json({
@@ -75,6 +75,22 @@ export class AuthController {
       success: true,
       message: 'Session login valid',
       data: user,
+    });
+  }
+
+  // Logout Customer dan EO
+  static async logout(req: Request, res: Response) {
+    res.clearCookie('token', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+    });
+
+    res.status(200).json({
+      success: true,
+      message: 'Logged out successfully',
+      data: {},
     });
   }
 

@@ -1,3 +1,4 @@
+
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -16,6 +17,7 @@ import { AuthsRoute } from './features/feature-2/auths/auths.route';
 // ==========================================
 import { ProfilesRoute } from './features/feature-2/profiles/profiles.route';
 import { PointsRoute } from './features/feature-2/points/points.route';
+import { CouponsRoute } from './features/feature-2/coupons/coupons.route';
 import { OrganizerBankAccountsRoute } from './features/feature-2/organizer-bank-accounts/organizer-bank-accounts.route';
 import { OrganizerDashboardRoute } from './features/feature-2/organizer-dashboard/organizer-dashboard.route';
 import cookieParser from 'cookie-parser';
@@ -65,6 +67,9 @@ app.use(`${API_PREFIX}/organizer-dashboard`, OrganizerDashboardRoute);
 // Referral Points & Expiration Routes
 // ==========================================
 app.use(`${API_PREFIX}/points`, PointsRoute);
+
+// FEATURE 2 - NOMOR 1: System Reward Coupons
+app.use(`${API_PREFIX}/coupons`, CouponsRoute);
 
 // ==========================================
 // JOVIN - FEATURE 1

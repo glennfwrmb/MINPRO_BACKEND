@@ -119,81 +119,79 @@ export class AuthsService {
     return userWithoutPassword;
   }
 
- 
-// Register EO
-static async registerForEo({ body }: RegisterEoInput) {
-  const findUsersByEmail = await prisma.users.findUnique({
-    where: { email: body.email },
-  });
-
-  if (findUsersByEmail) {
-    throw new AppError(409, 'Email already exists');
-  }
-
-  const findUsersByUsername = await prisma.users.findUnique({
-    where: { username: body.username },
-  });
-
-  if (findUsersByUsername) {
-    throw new AppError(409, 'Username already exists');
-  }
-
-  const findOrganizerByNik = await prisma.organizerProfiles.findUnique({
-    where: { nik: body.nik },
-  });
-
-  if (findOrganizerByNik) {
-    throw new AppError(409, 'NIK already exists');
-  }
-
-  const findOrganizerByNib = await prisma.organizerProfiles.findUnique({
-    where: { nib: body.nib },
-  });
-
-  if (findOrganizerByNib) {
-    throw new AppError(409, 'NIB already exists');
-  }
-
-  const passwordHashed = await Bcrypt.hashPassword(body.password);
-
-  let referralCode = '';
-
-  do {
-    referralCode = `JOVLEN-${randomBytes(4).toString('hex').toUpperCase()}`;
-  } while (
-    await prisma.users.findUnique({
-      where: { referralCode },
-      select: { id: true },
-    })
-  );
-
-  const users = await prisma.$transaction(async (tx) => {
-    const newUser = await tx.users.create({
-      data: {
-        username: body.username,
-        email: body.email,
-        password: passwordHashed,
-        role: 'EO',
-        referralCode,
-      },
+  // Register EO
+  static async registerForEo({ body }: RegisterEoInput) {
+    const findUsersByEmail = await prisma.users.findUnique({
+      where: { email: body.email },
     });
 
-    await tx.organizerProfiles.create({
-      data: {
-        userId: newUser.id,
-        nik: body.nik,
-        nib: body.nib,
-      },
+    if (findUsersByEmail) {
+      throw new AppError(409, 'Email already exists');
+    }
+
+    const findUsersByUsername = await prisma.users.findUnique({
+      where: { username: body.username },
     });
 
-    return newUser;
-  });
+    if (findUsersByUsername) {
+      throw new AppError(409, 'Username already exists');
+    }
 
-  const { id, referredByUserId, password, ...userWithoutPassword } = users;
+    const findOrganizerByNik = await prisma.organizerProfiles.findUnique({
+      where: { nik: body.nik },
+    });
 
-  return userWithoutPassword;
-}
+    if (findOrganizerByNik) {
+      throw new AppError(409, 'NIK already exists');
+    }
 
+    const findOrganizerByNib = await prisma.organizerProfiles.findUnique({
+      where: { nib: body.nib },
+    });
+
+    if (findOrganizerByNib) {
+      throw new AppError(409, 'NIB already exists');
+    }
+
+    const passwordHashed = await Bcrypt.hashPassword(body.password);
+
+    let referralCode = '';
+
+    do {
+      referralCode = `JOVLEN-${randomBytes(4).toString('hex').toUpperCase()}`;
+    } while (
+      await prisma.users.findUnique({
+        where: { referralCode },
+        select: { id: true },
+      })
+    );
+
+    const users = await prisma.$transaction(async (tx) => {
+      const newUser = await tx.users.create({
+        data: {
+          username: body.username,
+          email: body.email,
+          password: passwordHashed,
+          role: 'EO',
+          referralCode,
+        },
+      });
+
+      await tx.organizerProfiles.create({
+        data: {
+          userId: newUser.id,
+          nik: body.nik,
+          nib: body.nib,
+        },
+      });
+
+      return newUser;
+    });
+
+    const { id, referredByUserId, password, ...userWithoutPassword } = users;
+
+    return userWithoutPassword;
+  }
 
   // Login Customer dan EO
   static async login({ body }: LoginUserInput) {
@@ -235,15 +233,24 @@ static async registerForEo({ body }: RegisterEoInput) {
 
   // Get Current User
   static async me(id: string) {
-    return await prisma.users.findUnique({
+    const user = await prisma.users.findUnique({
       where: {
         id,
       },
       select: {
+        username: true,
         email: true,
         role: true,
+        referralCode: true,
+        totalPoints: true,
       },
     });
+
+    if (!user) {
+      throw new AppError(404, 'User not found');
+    }
+
+    return user;
   }
 
   // Change Password Customer dan EO
