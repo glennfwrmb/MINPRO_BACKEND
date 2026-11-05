@@ -28,6 +28,14 @@ OrganizerDashboardRoute.get(
   OrganizerDashboardController.getOrganizerEvents,
 );
 
+// FEATURE 2 - NOMOR 3: Organizer Event Detail EO
+OrganizerDashboardRoute.get(
+  '/events/:eventId',
+  authenticate,
+  authorize(['EO']),
+  OrganizerDashboardController.getOrganizerEventDetail,
+);
+
 // FEATURE 2 - NOMOR 3: Organizer Transactions EO
 OrganizerDashboardRoute.get(
   '/transactions',

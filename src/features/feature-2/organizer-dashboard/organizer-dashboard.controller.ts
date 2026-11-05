@@ -63,6 +63,34 @@ export class OrganizerDashboardController {
     });
   }
 
+  
+  // ====================================================================
+
+  // FEATURE 2 - NOMOR 3: Organizer Event Detail EO
+  static async getOrganizerEventDetail(req: Request, res: Response) {
+    // 1. Ambil ID EO dari JWT
+    const { id } = res.locals.payload;
+
+    // 2. Ambil eventId dari URL
+    const { eventId } = req.params;
+
+    if (typeof eventId !== 'string' || !eventId) {
+      throw new AppError(400, 'Event ID is required');
+    }
+
+    // 3. Panggil service
+    const organizerEvent =
+      await OrganizerDashboardService.getOrganizerEventDetail(id, eventId);
+
+    // 4. Kirim response
+    res.status(200).json({
+      success: true,
+      message: 'Organizer event detail retrieved successfully',
+      data: organizerEvent,
+    });
+  }
+
+
   // ====================================================================
   // FEATURE 2 - NOMOR 3: Organizer Transactions EO
   static async getOrganizerTransactions(req: Request, res: Response) {
