@@ -21,7 +21,7 @@ export class AuthsService {
     });
 
     if (findUsersByEmail) {
-      throw new AppError(409, 'Email already exists');
+      throw new AppError(409, ' s');
     }
 
     const findUsersByUsername = await prisma.users.findUnique({
@@ -96,7 +96,7 @@ export class AuthsService {
         await tx.users.update({
           where: { id: referrer.id },
           data: {
-            totalPoints: { increment: 10000 },
+            totalPoints: { increment: 2500 },
           },
         });
 
@@ -104,7 +104,7 @@ export class AuthsService {
           data: {
             userId: referrer.id,
             referredUserId: newUser.id,
-            pointsRemaining: 10000,
+            pointsRemaining: 2500,
             status: 'AVAILABLE',
             expiresAt,
           },
