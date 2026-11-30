@@ -96,7 +96,7 @@ export class AuthsService {
         await tx.users.update({
           where: { id: referrer.id },
           data: {
-            totalPoints: { increment: 2500 },
+            totalPoints: { increment: 10000 },
           },
         });
 
