@@ -50,11 +50,11 @@ export class AuthController {
     res.cookie('token', token, {
       httpOnly: true,
       secure: true,
-      sameSite: 'lax',
+      sameSite: 'none',
       path: '/',
-      // samakan dengan expiresIn JWT (15m) supaya cookie ikut hilang saat token expired
       maxAge: 60 * 60 * 1000,
     });
+    // samakan dengan expiresIn JWT (15m) supaya cookie ikut hilang saat token expired
 
     res.status(200).json({
       success: true,
